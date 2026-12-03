@@ -7,6 +7,7 @@
 <meta name="description" content="Resultados pessoais das apostas registradas nos grupos VIP do Igux.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#040817">
+<link rel="preconnect" href="https://botigux.iguxtips.workers.dev" crossorigin>
 <style>
 @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-italic.woff2) format("woff2")}
@@ -172,6 +173,54 @@ footer{padding:48px 0 36px;color:var(--dim);font-size:12px}
 .troca input{margin-top:3px;width:18px;height:18px;accent-color:var(--green)}
 .msg{font-size:14px;margin:0}
 .msg.ok{color:var(--green)} .msg.erro{color:var(--red)}
+
+/* Registrar apostas */
+.reg-topo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dias{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%;padding:8px 8px 2px 0;margin-top:-8px}
+.dias::-webkit-scrollbar{display:none}
+.dia{position:relative;display:grid;gap:1px;justify-items:center;min-width:62px;padding:7px 10px;border:1px solid var(--line-2);border-radius:10px;background:transparent;color:var(--muted);font:600 13px var(--body);cursor:pointer}
+.dia small{font:500 11px var(--mono);color:var(--dim)}
+.dia[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.dia[aria-selected="true"] small{color:#dbe4ff}
+.dia .falta{position:absolute;top:-7px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--amber);color:#1b1404;font:700 11px/19px var(--mono)}
+.filtros{display:flex;gap:6px;align-items:center;flex:1;overflow-x:auto;scrollbar-width:none}
+.filtros::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;flex:none;font:600 13px var(--body);padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--muted);cursor:pointer;min-height:34px}
+.chip[aria-pressed="true"]{border-color:var(--accent-2);color:var(--ink);background:var(--accent-soft)}
+.envios{list-style:none;margin:0;padding:0}
+.env{display:grid;grid-template-columns:1fr auto;gap:8px 16px;padding:14px 16px;border-bottom:1px solid var(--line);align-items:center}
+.env:last-child{border-bottom:0}
+.env.s-p{background:rgba(63,214,138,.05);box-shadow:inset 3px 0 0 var(--green)}
+.env.s-n{opacity:.62}
+.env-tit{font-size:15px}
+.env-tit b{font-weight:600}
+.env-meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:3px;font:500 12.5px var(--mono);color:var(--dim)}
+.env-meu{margin-top:5px;font-size:13px;color:var(--accent-2)}
+.tag{font:600 10.5px var(--mono);letter-spacing:.04em;padding:2px 7px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
+.tag.an{border-color:rgba(242,193,78,.45);color:var(--amber)}
+.env-acoes{display:flex;gap:6px;align-items:center}
+.bt{font:600 13px var(--body);min-height:40px;padding:8px 13px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:#c7d1de;cursor:pointer;white-space:nowrap}
+.bt:hover:not([disabled]){border-color:var(--accent-2)}
+.bt-p[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#04130b}
+.bt-n[aria-pressed="true"]{background:#3a4566;border-color:#3a4566;color:#fff}
+.bt-e{padding:8px 11px}
+.bt[disabled]{opacity:.45;cursor:not-allowed}
+.env-edit{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;padding:12px;border:1px solid var(--line-2);border-radius:10px;background:rgba(7,9,13,.35)}
+.env-edit label{display:grid;gap:4px;font:600 12px var(--body);color:var(--muted)}
+.env-edit input{font:500 15px var(--mono);background:var(--surface-2);color:var(--ink);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;width:110px}
+.env-edit input.casa{width:150px;font-family:var(--body)}
+.env-trava{font-size:12px;color:var(--dim)}
+.reg-rodape{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line);background:rgba(7,9,13,.35);font-size:13px;color:var(--muted)}
+.salvo{font:500 12.5px var(--mono)}
+.salvo.ok{color:var(--green)} .salvo.erro{color:var(--red)}
+.reg-vazio{padding:22px 16px;color:var(--muted)}
+@media (max-width:620px){
+  .env{grid-template-columns:1fr}
+  .env-acoes{justify-content:stretch}
+  .env-acoes .bt-p,.env-acoes .bt-n{flex:1}
+  .filtros{flex:1 1 100%}
+  #todasP{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
@@ -186,7 +235,25 @@ footer{padding:48px 0 36px;color:var(--dim);font-size:12px}
   <section class="sec">
     <p class="kicker">Grupos VIP Igux</p>
     <h1>Área do cliente</h1>
-    <p class="lead" id="ola">Seus resultados com as apostas que você registrou no bot.</p>
+    <p class="lead" id="ola">Marque as apostas que você pegou e acompanhe o seu resultado.</p>
+  </section>
+
+  <section class="sec" id="secReg" hidden aria-labelledby="t-reg" style="padding-top:24px">
+    <h2 id="t-reg">Registrar apostas</h2>
+    <p class="lead" style="margin:0 0 14px">Toque em <b>Peguei</b> ou <b>Não peguei</b> em cada envio. Pegou com outra odd, casa ou unidade? Toque em ✎. Salva sozinho, e o resultado entra quando sai na planilha do grupo.</p>
+    <div class="board">
+      <div class="reg-topo">
+        <div class="dias" id="dias" role="tablist" aria-label="Dia dos jogos"></div>
+        <div class="filtros" id="filtros" aria-label="Grupo"></div>
+        <button class="bt" type="button" id="todasP" hidden></button>
+      </div>
+      <ul class="envios" id="envios"></ul>
+      <datalist id="casasL"></datalist>
+      <div class="reg-rodape">
+        <span id="regInfo">Apostas com resultado só podem ser marcadas até o dia seguinte e ficam com ⏰.</span>
+        <span class="salvo" id="salvo" role="status" aria-live="polite"></span>
+      </div>
+    </div>
   </section>
 
   <section class="sec" id="secPerfil" hidden aria-labelledby="t-pf">
@@ -251,7 +318,7 @@ footer{padding:48px 0 36px;color:var(--dim);font-size:12px}
         <li>Mande <code>/minhaconta</code>.</li>
         <li>Toque no link que ele responder.</li>
       </ol>
-      <p style="margin:14px 0 0;color:var(--muted);font-size:13px">Pra uma aposta entrar aqui, registre no bot com <code>/registrar</code>. A área é só pra quem é dos grupos VIP.</p>
+      <p style="margin:14px 0 0;color:var(--muted);font-size:13px">Com o link aberto, você marca aqui mesmo as apostas que pegou. A área é só pra quem é dos grupos VIP.</p>
     </div>
   </section>
 
@@ -322,20 +389,161 @@ footer{padding:48px 0 36px;color:var(--dim);font-size:12px}
   var dataBR = function (iso) { var p = String(iso).slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] : iso; };
 
   var dados = null;
-  $('carregando').hidden = false;
-  fetch(API + token).then(function (r) { return r.json(); }).then(function (j) {
-    $('carregando').hidden = true;
-    if (!j.ok) {
-      if (/inválido|trocado/.test(j.erro || '')) gravar(K_TOKEN, null);
-      $('erroTxt').textContent = (j.erro || 'Erro desconhecido') + '.';
-      $('erro').hidden = false; return;
-    }
-    dados = j; desenhar();
-  }).catch(function () {
-    $('carregando').hidden = true;
-    $('erroTxt').textContent = 'Falha de conexão. Recarregue a página em alguns segundos.';
-    $('erro').hidden = false;
-  });
+  var K_CACHE = 'igux_cliente_cache_v1';
+  // Abre na hora com a última cópia salva neste aparelho e atualiza por trás
+  try { var c0 = JSON.parse(ler(K_CACHE) || 'null'); if (c0 && c0.t === token && c0.j && c0.j.ok) { dados = c0.j; desenhar(); } } catch (e) {}
+  if (!dados) $('carregando').hidden = false;
+  function carregarCliente() {
+    return fetch(API + token).then(function (r) { return r.json(); }).then(function (j) {
+      $('carregando').hidden = true;
+      if (!j.ok) {
+        if (/inválido|trocado/.test(j.erro || '')) { gravar(K_TOKEN, null); gravar(K_CACHE, null); }
+        $('erroTxt').textContent = (j.erro || 'Erro desconhecido') + '.';
+        $('erro').hidden = false; $('conteudo').hidden = true; $('secReg').hidden = true; $('secPerfil').hidden = true; return;
+      }
+      dados = j; gravar(K_CACHE, JSON.stringify({ t: token, j: j })); desenhar();
+    }).catch(function () {
+      $('carregando').hidden = true;
+      if (dados) return; // fica com a cópia salva
+      $('erroTxt').textContent = 'Falha de conexão. Recarregue a página em alguns segundos.';
+      $('erro').hidden = false;
+    });
+  }
+  carregarCliente();
+
+  // ---------- Registrar apostas (todos os envios do dia) ----------
+  var BASE = 'https://botigux.iguxtips.workers.dev';
+  var reg = null, regDia = '', regG = 'todos', fila = {}, timerFila = null, enviando = false, timerCliente = null;
+  var K_REG = 'igux_envios_cache_v1';
+  var DSEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  function diaRot(iso) { var d = new Date(iso + 'T12:00:00'); return DSEM[d.getDay()]; }
+  try { var r0 = JSON.parse(ler(K_REG) || 'null'); if (r0 && r0.t === token && r0.j && r0.j.ok) { reg = r0.j; regDia = reg.dia; desenharReg(); } } catch (e) {}
+  function carregarReg(d) {
+    var pedido = d || '';
+    if (d) { regDia = d; desenharReg(true); }
+    return fetch(BASE + '/envios?t=' + token + (pedido ? '&d=' + pedido : '')).then(function (r) { return r.json(); }).then(function (j) {
+      if (pedido && pedido !== regDia) return; // trocou de dia no meio
+      if (!j.ok) { reg = { ok: false, erro: j.erro }; desenharReg(); return; }
+      // o que ainda está na fila (não salvo) continua valendo na tela
+      j.envios.forEach(function (e) { var f = fila[e.k]; if (f) aplicarLocal(e, f); });
+      reg = j; regDia = j.dia; desenharReg();
+      if (!pedido || pedido === j.padrao) gravar(K_REG, JSON.stringify({ t: token, j: j }));
+    }).catch(function () { if (!reg || !reg.ok) { reg = { ok: false, erro: 'Falha de conexão. Recarregue a página.' }; desenharReg(); } });
+  }
+  carregarReg();
+
+  function aplicarLocal(e, f) {
+    e.s = f.s === 'x' ? '' : f.s;
+    if (f.s === 'p') { e.mo = Number(f.o); e.mc = f.c; e.mu = Number(f.u); } else { e.mo = e.mc = e.mu = null; }
+  }
+  function marcar(k, s, extra) {
+    var e = reg.envios.filter(function (x) { return x.k === k; })[0]; if (!e || !e.ed) return;
+    var f = { k: k, s: s };
+    if (s === 'p') { f.o = extra && extra.o ? extra.o : (e.mo || e.o); f.c = extra && extra.c ? extra.c : (e.mc || e.c); f.u = extra && extra.u ? extra.u : (e.mu || e.u); }
+    fila[k] = f; aplicarLocal(e, f);
+    desenharReg();
+    salvoTxt('Salvando…', '');
+    clearTimeout(timerFila); timerFila = setTimeout(enviarFila, 700);
+  }
+  function enviarFila() {
+    if (enviando) { clearTimeout(timerFila); timerFila = setTimeout(enviarFila, 500); return; }
+    var itens = Object.keys(fila).map(function (k) { return fila[k]; });
+    if (!itens.length) return;
+    fila = {}; enviando = true;
+    fetch(BASE + '/registrar', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ t: token, itens: itens }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        enviando = false;
+        if (!j.ok) { voltarItens(itens); salvoTxt(j.erro || 'Não deu pra salvar. Tente de novo.', 'erro'); return; }
+        if (j.erros && j.erros.length) { salvoTxt(j.erros.length === 1 ? 'Uma não foi salva: ' + j.erros[0].erro + '.' : j.erros.length + ' não foram salvas (' + j.erros[0].erro + ').', 'erro'); carregarReg(regDia); }
+        else salvoTxt('Tudo salvo ✓', 'ok');
+        clearTimeout(timerCliente); timerCliente = setTimeout(carregarCliente, 1500); // atualiza o resultado lá embaixo
+      }).catch(function () { enviando = false; voltarItens(itens); salvoTxt('Sem conexão: não salvou. Toque de novo.', 'erro'); });
+  }
+  function voltarItens(itens) { carregarReg(regDia); }
+  function salvoTxt(t, c) { $('salvo').textContent = t; $('salvo').className = 'salvo' + (c ? ' ' + c : ''); }
+
+  function desenharReg(carregandoDia) {
+    $('secReg').hidden = false;
+    if (!reg) { $('envios').innerHTML = '<li class="reg-vazio">Carregando os envios…</li>'; return; }
+    if (!reg.ok) { $('dias').innerHTML = ''; $('filtros').innerHTML = ''; $('todasP').hidden = true; $('envios').innerHTML = '<li class="reg-vazio">' + esc(reg.erro || 'Não deu pra carregar os envios.') + '</li>'; return; }
+    // dias
+    $('dias').innerHTML = (reg.dias || []).map(function (x) {
+      var hoje = x.d === reg.hoje ? 'Hoje' : x.d === somaDia(reg.hoje, -1) ? 'Ontem' : x.d === somaDia(reg.hoje, 1) ? 'Amanhã' : diaRot(x.d);
+      return '<button type="button" class="dia" role="tab" data-d="' + x.d + '" aria-selected="' + (x.d === regDia) + '">' + hoje + '<small>' + dataBR(x.d) + '</small>' +
+        (x.sem ? '<span class="falta" title="' + x.sem + ' sem marcar">' + x.sem + '</span>' : '') + '</button>';
+    }).join('');
+    Array.prototype.forEach.call($('dias').querySelectorAll('.dia'), function (b) { b.onclick = function () { var d = b.getAttribute('data-d'); if (d !== regDia) carregarReg(d); }; });
+    var sel = $('dias').querySelector('[aria-selected="true"]'); if (sel && sel.scrollIntoView) try { sel.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+    if (carregandoDia) { $('envios').innerHTML = '<li class="reg-vazio">Carregando ' + dataBR(regDia) + '…</li>'; $('todasP').hidden = true; return; }
+    // grupos
+    var gs = (reg.grupos || []).filter(function (x) { return reg.envios.some(function (e) { return e.g === x.g; }); });
+    if (regG !== 'todos' && !gs.some(function (x) { return x.g === regG; })) regG = 'todos';
+    $('filtros').innerHTML = gs.length > 1 ? [{ g: 'todos', nome: 'Todos' }].concat(gs).map(function (x) {
+      var n = reg.envios.filter(function (e) { return x.g === 'todos' || e.g === x.g; }).length;
+      return '<button type="button" class="chip" data-g="' + x.g + '" aria-pressed="' + (x.g === regG) + '">' + esc(x.nome) + ' · ' + n + '</button>';
+    }).join('') : '';
+    Array.prototype.forEach.call($('filtros').querySelectorAll('.chip'), function (b) { b.onclick = function () { regG = b.getAttribute('data-g'); desenharReg(); }; });
+    var lista = reg.envios.filter(function (e) { return regG === 'todos' || e.g === regG; });
+    // atualiza o contador do dia na hora
+    var dx = (reg.dias || []).filter(function (x) { return x.d === regDia; })[0];
+    if (dx) { var semAgora = reg.envios.filter(function (e) { return !e.s && e.ed; }).length; if (dx.sem !== semAgora) { dx.sem = semAgora; var bb = $('dias').querySelector('[data-d="' + regDia + '"]'); if (bb) { var f0 = bb.querySelector('.falta'); if (f0) f0.remove(); if (semAgora) bb.insertAdjacentHTML('beforeend', '<span class="falta">' + semAgora + '</span>'); } } }
+    var livres = lista.filter(function (e) { return !e.s && e.ed; });
+    $('todasP').hidden = livres.length < 2;
+    $('todasP').textContent = 'Peguei todas as ' + livres.length + ' sem marcar';
+    $('todasP').onclick = function () { livres.forEach(function (e) { marcar(e.k, 'p'); }); };
+    $('casasL').innerHTML = (reg.casas || []).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('');
+    if (!lista.length) { $('envios').innerHTML = '<li class="reg-vazio">Nenhum envio em ' + dataBR(regDia) + '.</li>'; return; }
+    var abertos = {}; Array.prototype.forEach.call($('envios').querySelectorAll('.env-edit:not([hidden])'), function (f) { abertos[f.getAttribute('data-k')] = 1; });
+    $('envios').innerHTML = lista.map(function (e, i) { return itemHtml(e, i, abertos[e.k]); }).join('');
+    Array.prototype.forEach.call($('envios').querySelectorAll('.env'), function (li) {
+      var e = lista[Number(li.getAttribute('data-i'))];
+      li.querySelector('.bt-p').onclick = function () { marcar(e.k, e.s === 'p' ? 'x' : 'p'); };
+      li.querySelector('.bt-n').onclick = function () { marcar(e.k, e.s === 'n' ? 'x' : 'n'); };
+      li.querySelector('.bt-e').onclick = function () { var f = li.querySelector('.env-edit'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); };
+      var fm = li.querySelector('.env-edit');
+      fm.onsubmit = function (ev) {
+        ev.preventDefault();
+        var o = parseFloat(fm.o.value.replace(',', '.')), u = parseFloat(fm.u.value.replace(',', '.')), c = fm.c.value.trim();
+        if (!(o > 1.009 && o < 1000)) { fm.o.focus(); salvoTxt('Odd inválida.', 'erro'); return; }
+        if (!(u > 0 && u <= 50)) { fm.u.focus(); salvoTxt('Unidade inválida (de 0,01 a 50).', 'erro'); return; }
+        fm.hidden = true; marcar(e.k, 'p', { o: o, u: u, c: c || e.c });
+      };
+      fm.querySelector('.bt-cancel').onclick = function () { fm.hidden = true; };
+    });
+  }
+  function somaDia(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function itemHtml(e, i, aberto) {
+    var linha = e.li !== null && e.li !== undefined ? ' ' + nf(e.li, 1) : '';
+    var nomeGr = (reg.grupos.filter(function (x) { return x.g === e.g; })[0] || {}).nome || e.g;
+    var meta = [];
+    if (reg.grupos.length > 1) meta.push(esc(nomeGr));
+    meta.push(esc(e.c) + ' @' + nf(e.o, 2) + (e.op ? ' (paga @' + nf(e.op, 2) + ')' : ''));
+    meta.push(nf(e.u, 2).replace(/,00$/, '') + 'u');
+    if (e.an) meta.push('<span class="tag an" title="Anulada pelo grupo: não conta no resultado do grupo, mas conta pra você se pegou">Anulada</span>');
+    if (e.r) meta.push('<span class="res ' + (/GREEN/.test(e.r) ? 'GREEN' : /RED/.test(e.r) ? 'RED' : 'VOID') + '">' + esc(e.r) + '</span>');
+    if (e.t) meta.push('<span class="tag" title="Registrada depois do resultado">⏰</span>');
+    var meu = '';
+    if (e.s === 'p' && e.mo && (Math.abs(e.mo - e.o) > 0.001 || (e.mc && e.mc !== e.c) || (e.mu && Math.abs(e.mu - e.u) > 0.001)))
+      meu = '<div class="env-meu">Você: ' + esc(e.mc || e.c) + ' @' + nf(e.mo, 2) + ' · ' + nf(e.mu || e.u, 2).replace(/,00$/, '') + 'u</div>';
+    if (e.sp) meu = '<div class="env-meu">Registrada como simples no bot</div>';
+    var trava = !e.ed || e.sp;
+    var dica = !e.ed ? '<div class="env-trava">Passou do prazo pra marcar.</div>' : '';
+    return '<li class="env' + (e.s ? ' s-' + e.s : '') + '" data-i="' + i + '">' +
+      '<div><div class="env-tit"><b>' + esc(e.q) + '</b> — ' + esc(e.ap) + linha + '</div><div class="env-meta">' + meta.join('<span aria-hidden="true">·</span>') + '</div>' + meu + dica + '</div>' +
+      '<div class="env-acoes">' +
+        '<button type="button" class="bt bt-p" aria-pressed="' + (e.s === 'p') + '"' + (trava ? ' disabled' : '') + '>Peguei</button>' +
+        '<button type="button" class="bt bt-n" aria-pressed="' + (e.s === 'n') + '"' + (trava ? ' disabled' : '') + '>Não peguei</button>' +
+        '<button type="button" class="bt bt-e" aria-label="Peguei com outra odd, casa ou unidade" title="Outra odd, casa ou unidade"' + (trava ? ' disabled' : '') + '>✎</button>' +
+      '</div>' +
+      '<form class="env-edit" data-k="' + esc(e.k) + '"' + (aberto ? '' : ' hidden') + ' novalidate>' +
+        '<label>Odd<input name="o" inputmode="decimal" value="' + nf(e.mo || e.o, 2) + '"></label>' +
+        '<label>Casa<input name="c" class="casa" list="casasL" value="' + esc(e.mc || e.c) + '" maxlength="30"></label>' +
+        '<label>Unidade<input name="u" inputmode="decimal" value="' + nf(e.mu || e.u, 2) + '"></label>' +
+        '<button type="submit" class="bt bt-p" aria-pressed="true">Salvar como peguei</button>' +
+        '<button type="button" class="bt bt-cancel">Cancelar</button>' +
+      '</form></li>';
+  }
 
   var valorU = parseFloat(String(ler(K_VALOR) || '').replace(',', '.')) || 0;
   $('valorU').value = valorU ? nf(valorU, 2) : '';
@@ -371,7 +579,7 @@ footer{padding:48px 0 36px;color:var(--dim);font-size:12px}
     var r = resumo(conta);
     var pend = conta.filter(function (a) { return !a.r; });
     var uPend = pend.reduce(function (s, a) { return s + (Number(a.u) || 0); }, 0);
-    if (dados.nome) $('ola').textContent = 'Olá, ' + dados.nome + '. Aqui ficam as apostas que você registrou no bot, com a odd que você pegou.';
+    if (dados.nome) $('ola').textContent = 'Olá, ' + dados.nome + '. Marque as apostas que você pegou e acompanhe o seu resultado, com a odd que você pegou.';
 
     var reais = valorU ? '<small class="num">R$ ' + sinal(r.lp * valorU, 2) + '</small>' : '';
     $('kpis').innerHTML =
@@ -541,7 +749,7 @@ footer{padding:48px 0 36px;color:var(--dim);font-size:12px}
         '<td class="n num">' + nf(a.u, 2) + 'u</td>' +
         '<td>' + res + '</td>' +
         '<td class="n num">' + lp + '</td></tr>';
-    }).join('') : '<tr><td colspan="7" style="color:var(--muted)">Você ainda não registrou nenhuma aposta. Use /registrar no bot.</td></tr>';
+    }).join('') : '<tr><td colspan="7" style="color:var(--muted)">Você ainda não registrou nenhuma aposta. Marque as que pegou em Registrar apostas, lá em cima.</td></tr>';
   }
 })();
 </script>
