@@ -602,7 +602,7 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
           <p class="kicker">Quem é o Igux</p>
           <h2>Sobre</h2>
           <p>Sou o Igux, tipster desde 2024. Os resultados deste site começam em abril de 2026, quando passei a registrar toda entrada em planilha aberta: primeiro com props de futebol e linhas de NBA e WNBA com odds altas. Esses dois serviços dependem das casas brasileiras e estão em pausa: voltam quando elas voltarem ao normal.</p>
-          <p>Hoje toco três grupos ativos, todos voltados a casas e mercados de fora do Brasil: o <strong>Poly++</strong>, com props de NHL, NFL e NBA, esports e prediction markets; a <strong>NBA Gringa</strong>, com props de NBA na Betano e na Bet365 pra quem tem conta da Argentina, do Chile e de outros países; e a <strong>NBA Big Odds</strong>, a volta das odds altas de NBA, agora em casas de fora.</p>
+          <p>Hoje toco três grupos ativos, todos voltados a casas e mercados de fora do Brasil: o <strong>Poly++</strong>, com props de NBA, NHL e NFL, futebol, esports e prediction markets; a <strong>NBA Gringa</strong>, com props de NBA na Betano e na Bet365, e desde dezembro também props de futebol na Betano, pra quem tem conta da Argentina, do Chile e de outros países; e a <strong>NBA Big Odds</strong>, a volta das odds altas de NBA, agora em casas de fora.</p>
           <p>O trabalho é sempre o mesmo: achar a linha justa nas casas mais precisas do mercado e só entrar quando a casa paga acima dela. Tudo o que vai pro grupo vai pra planilha, e nada é apagado.</p>
         </div>
       </div>
@@ -711,9 +711,12 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
   }
   // Só apostas já resolvidas: entrada pendente é tip do grupo antes do jogo e
   // não pode aparecer no site (a tarefa diária também já não publica pendentes).
+  // Liga de futebol (Premier League, La Liga...) conta como "Futebol" no "Por esporte" e no filtro.
+  var LIGAS_FUT = /premier league|la liga|laliga|champions|europa league|conference league|serie a|série a|bundesliga|ligue 1|brasileir|libertadores|sudamericana|copa do brasil|eredivisie|primeira liga|liga profesional|primera divis|mls|fa cup|copa del rey|coppa italia|equatorian|liga mx|campeonato /i;
+  function esporteDe(c){ return LIGAS_FUT.test(String(c || "")) ? "Futebol" : c; }
   function lerLista(arr){
     return (arr || []).filter(function(r){ return r[5] === "GREEN" || r[5] === "RED" || r[5] === "VOID"; }).map(function(r){
-      return { data: r[0], quem: r[1], aposta: r[2], u: +r[3], odd: +r[4], res: r[5] || "", casa: r[6], comp: r[7], linha: r.length > 8 ? r[8] : null };
+      return { data: r[0], quem: r[1], aposta: r[2], u: +r[3], odd: +r[4], res: r[5] || "", casa: r[6], comp: esporteDe(r[7]), linha: r.length > 8 ? r[8] : null };
     });
   }
   function resolvidasDe(l){ return l.filter(function(a){ return a.res === "GREEN" || a.res === "RED" || a.res === "VOID"; }); }
@@ -739,9 +742,9 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
     var fixos = [
       { id: "props", nome: HISTORICO.props.nome, periodo: HISTORICO.props.periodo, nota: HISTORICO.props.nota, meses: HISTORICO.props.meses, apostas: HISTORICO.props.apostas, url: PLANILHA.props, img: "igux-futebol", pos: "50% 22%" },
       { id: "nba", nome: HISTORICO.nba.nome, periodo: HISTORICO.nba.periodo, nota: HISTORICO.nba.nota, meses: HISTORICO.nba.meses, apostas: HISTORICO.nba.apostas, url: PLANILHA.nba, img: "igux-nba-red", pos: "50% 18%" },
-      { id: "poly", nome: "Canal Poly++", periodo: "out 2026 em diante", nota: "Props de NHL, NFL e NBA, esports e prediction markets. Cada entrada sai com o print do cupom, a casa e as unidades.", meses: porMes(poly), apostas: fmt(resolvidasDe(poly).length, 0), vivo: true, url: PLANILHA.poly, img: "igux-poly", pos: "50% 30%" },
-      { id: "gringa", nome: "NBA Gringa", periodo: "out 2026 em diante", nota: "Props de NBA na Betano e na Bet365, pra quem usa conta da Argentina, do Chile e de outros países. Cada entrada sai com jogador, linha, odd e unidades.", meses: porMes(gringa), apostas: fmt(resolvidasDe(gringa).length, 0), vivo: true, url: PLANILHA.gringa, img: "igux-nba", pos: "50% 22%" },
-      { id: "odds", nome: "NBA Big Odds", periodo: "out 2026 em diante", nota: "A volta das odds altas de NBA, agora em casas de fora: combos e linhas de jogador na Kalshi, na Polymarket e na 99play, muitas acima de 20. Poucos acertos pagam o mês, então a variância é alta.", meses: porMes(odds), apostas: fmt(resolvidasDe(odds).length, 0), vivo: true, url: PLANILHA.odds, img: "igux-nba-red", pos: "50% 18%" }
+      { id: "poly", nome: "Canal Poly++", periodo: "out 2026 em diante", nota: "Props de NBA, NHL e NFL, futebol, esports e prediction markets. Cada entrada sai com o print do cupom, a casa e as unidades.", meses: porMes(poly), apostas: fmt(resolvidasDe(poly).length, 0), vivo: true, url: PLANILHA.poly, img: "igux-poly", pos: "50% 30%" },
+      { id: "gringa", nome: "NBA Gringa", periodo: "out 2026 em diante", nota: "Props de NBA na Betano e na Bet365 e, desde dezembro, props de futebol na Betano, pra quem usa conta da Argentina, do Chile e de outros países. Cada entrada sai com jogador, linha, odd e unidades.", meses: porMes(gringa), apostas: fmt(resolvidasDe(gringa).length, 0), vivo: true, url: PLANILHA.gringa, img: "igux-nba", pos: "50% 22%" },
+      { id: "odds", nome: "NBA Big Odds", periodo: "out 2026 em diante", nota: "A volta das odds altas de NBA, agora em casas de fora: combos e linhas de jogador, quase todas na Kalshi, muitas acima de 20. Poucos acertos pagam o mês, então a variância é alta.", meses: porMes(odds), apostas: fmt(resolvidasDe(odds).length, 0), vivo: true, url: PLANILHA.odds, img: "igux-nba-red", pos: "50% 18%" }
     ];
     var servicos = fixos.filter(function(sv){ return !sv.vivo || Object.keys(sv.meses).length; });
 
