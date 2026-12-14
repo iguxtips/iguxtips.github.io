@@ -17,7 +17,7 @@
 <meta name="twitter:description" content="Grupos ativos: +127,3u, ROI +5,4% em 2.432 apostas. Desde abril: +752u somando 5 serviços, 8 de 8 meses fechados no lucro. Planilhas abertas, green ou red.">
 <meta name="twitter:site" content="@iguxTips">
 <link rel="canonical" href="https://iguxtips.github.io/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Igux","url":"https://iguxtips.github.io/","inLanguage":"pt-BR","sameAs":["https://x.com/iguxTips","https://t.me/IguxCasebres","https://kalshi.com/ideas/profiles/iguxtips"],"description":"Track record público do Igux: apostas de valor em player props e esports, registradas entrada por entrada desde abril de 2026."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Igux","url":"https://iguxtips.github.io/","inLanguage":"pt-BR","sameAs":["https://x.com/iguxTips","https://t.me/IguxCasebres","https://kalshi.com/ideas/profiles/iguxtips"],"description":"Track record público do Igux: apostas de valor (+EV), principalmente em props de NBA, nas casas de fora e na Kalshi e Polymarket, registradas entrada por entrada desde abril de 2026."}</script>
 <link rel="icon" type="image/png" sizes="64x64" href="img/icone-64.png">
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="preload" href="fonts/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
@@ -440,7 +440,7 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
       <div class="hero-txt">
         <h1 class="vh">Igux: track record público de apostas de valor</h1>
         <p class="kicker">Apostador profissional, track record público</p>
-        <p class="tag">Apostas de valor (+EV) em player props e esports. Desde abril de 2026, cada entrada vai pra uma planilha aberta, green ou red, sem filtro.</p>
+        <p class="tag">Apostas de valor (+EV), principalmente em props de NBA, nas casas de fora e nas exchanges Kalshi e Polymarket. Desde abril de 2026, cada entrada vai pra uma planilha aberta, green ou red, sem filtro.</p>
         <div class="chips" id="chips"></div>
         <div class="cta">
           <a class="btn btn-primary" href="#resultados">Ver resultados</a>
@@ -699,24 +699,55 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
   var lucro = function(a){ return a.res === "GREEN" ? a.u * (a.odd - 1) : a.res === "RED" ? -a.u : 0; };
   var el = function(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
+  // ---------- Nomes de mercado (v2, 14/12) ----------
+  // Só muda o que aparece no site: os dados e as planilhas ficam como estão.
+  // Uma aposta pode ter várias pernas ("Over Pontos + Over Rebotes"); uma perna
+  // pode ser um mercado somado ("Over Pontos + Rebotes" = pontos e rebotes juntos).
+  var STAT_ORD = ["Pontos", "Pontos 1º Quarto", "Rebotes", "Assistências", "Cestas de 3", "Roubos", "Tocos", "Pts+Reb", "Pts+Ast", "Reb+Ast", "Pts+Reb+Ast"];
+  function statNome(t){
+    var x = String(t || "").trim().replace(/\s*\((os dois|ambos)\)\s*$/i, ""), k = semAcento(x).replace(/\./g, "").replace(/\s+e\s+/g, "+").replace(/\s*[+-]\s*/g, "+").replace(/\s+/g, " ");
+    var P = "(pontos|pts|p)", R = "(rebotes|reb|r)", A = "(assists|assistencias|ast|a)";
+    var tem = function(re){ return new RegExp("(^|\\+)" + re + "(\\+|$)").test(k); };
+    if (/^pra$/.test(k) || (k.split("+").length === 3 && tem(P) && tem(R) && tem(A))) return "Pts+Reb+Ast";
+    if (/^pr$/.test(k) || (k.split("+").length === 2 && tem(P) && tem(R))) return "Pts+Reb";
+    if (/^pa$/.test(k) || (k.split("+").length === 2 && tem(P) && tem(A))) return "Pts+Ast";
+    if (/^ra$/.test(k) || (k.split("+").length === 2 && tem(R) && tem(A))) return "Reb+Ast";
+    if (/^(pontos (1º|1o) quarto|pontos 1q|pontos q1|q1 pontos)$/.test(k)) return "Pontos 1º Quarto";
+    if (/^(assists|assistencias)$/.test(k)) return "Assistências";
+    if (/^(cestas de 3|3 pontos( convertidos)?|3pt( convertidos)?|3pm|triplos|triplas|triples|threes|tres convertidos|arremessos de 3( convertidos)?|bolas de 3( convertidas)?)$/.test(k)) return "Cestas de 3";
+    if (/^(blocks|bloqueios|tocos)$/.test(k)) return "Tocos";
+    if (/^(steals|roubos|roubadas( de bola)?)$/.test(k)) return "Roubos";
+    if (/^ambas (equipes )?marcam$/.test(k)) return "Ambas Marcam";
+    return x;
+  }
+  // separa as pernas: só quebra no " + " que começa outra aposta (Over/Under/ML/HC...)
+  function pernas(txt){
+    return String(txt || "").split(/\s\+\s(?=(?:Over|Under|ML|HC|Triple|Ambas)\b)/i).map(function(p){
+      var m = p.trim().match(/^(Over|Under)\s+(.*)$/i);
+      return m ? { dir: m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), stat: statNome(m[2]) } : { dir: "", stat: statNome(p) };
+    });
+  }
+  // nome que aparece na tabela: mesma ordem de pernas (combina com a ordem dos jogadores), grafia única
+  function mercadoNome(txt){ return pernas(txt).map(function(p){ return (p.dir ? p.dir + " " : "") + p.stat; }).join(" + "); }
   function familia(a){
-    var m = a.aposta.replace(/^(Over|Under)\s+/i, "");
-    if (/^ML/.test(m) && /\+/.test(m)) return "Combinadas";
-    if (/^ML/.test(m)) return "Vencedor";
-    if (/^HC|Handicap/i.test(m)) return "Handicap";
-    if (/Jardas/i.test(m)) return "Jardas";
-    if (/Saves|Defesas/i.test(m)) return "Defesas";
-    if (/^Pontos \+ Assists \+ Rebotes$/i.test(m)) return "PRA";
-    return m;
+    var ps = pernas(a.bruto || a.aposta), m = ps.map(function(p){ return p.stat; });
+    var txt = m.join(" + ");
+    if (/^ML/.test(txt) && ps.length > 1) return "Combinadas";
+    if (/^ML/.test(txt)) return "Vencedor";
+    if (/^HC|Handicap/i.test(txt)) return "Handicap";
+    if (/Jardas/i.test(txt)) return "Jardas";
+    if (/Saves|Defesas/i.test(txt)) return "Defesas";
+    // agrupa o mesmo combo em qualquer ordem
+    return m.slice().sort(function(x, y){ var i = STAT_ORD.indexOf(x), j = STAT_ORD.indexOf(y); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || (x < y ? -1 : x > y ? 1 : 0); }).join(" + ");
   }
   // Só apostas já resolvidas: entrada pendente é tip do grupo antes do jogo e
   // não pode aparecer no site (a tarefa diária também já não publica pendentes).
   // Liga de futebol (Premier League, La Liga...) conta como "Futebol" no "Por esporte" e no filtro.
-  var LIGAS_FUT = /premier league|la liga|laliga|champions|europa league|conference league|serie a|série a|bundesliga|ligue 1|brasileir|libertadores|sudamericana|copa do brasil|eredivisie|primeira liga|liga profesional|primera divis|mls|fa cup|copa del rey|coppa italia|equatorian|liga mx|campeonato /i;
-  function esporteDe(c){ return LIGAS_FUT.test(String(c || "")) ? "Futebol" : c; }
+  var LIGAS_FUT = /liga colombiana|liga betplay|premier league|la liga|laliga|champions|europa league|conference league|serie a|série a|bundesliga|ligue 1|brasileir|libertadores|sudamericana|copa do brasil|eredivisie|primeira liga|liga profesional|primera divis|mls|fa cup|copa del rey|coppa italia|equatorian|liga mx|campeonato /i;
+  function esporteDe(c){ return LIGAS_FUT.test(String(c || "")) ? "Futebol" : /^(mma|ufc)$/i.test(String(c || "")) ? "UFC/MMA" : c; }
   function lerLista(arr){
     return (arr || []).filter(function(r){ return r[5] === "GREEN" || r[5] === "RED" || r[5] === "VOID"; }).map(function(r){
-      return { data: r[0], quem: r[1], aposta: r[2], u: +r[3], odd: +r[4], res: r[5] || "", casa: r[6], comp: esporteDe(r[7]), linha: r.length > 8 ? r[8] : null };
+      return { data: r[0], quem: r[1], aposta: mercadoNome(r[2]), bruto: r[2], u: +r[3], odd: +r[4], res: r[5] || "", casa: r[6], comp: esporteDe(r[7]), linha: r.length > 8 ? r[8] : null };
     });
   }
   function resolvidasDe(l){ return l.filter(function(a){ return a.res === "GREEN" || a.res === "RED" || a.res === "VOID"; }); }
@@ -734,6 +765,9 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
     { id: "gringa", chave: "gringa", nome: "NBA Gringa", curto: "NBA Gringa", de: "da NBA Gringa", img: "igux-nba", soNba: true },
     { id: "odds", chave: "odds", nome: "NBA Big Odds", curto: "NBA Big Odds", de: "da NBA Big Odds", img: "igux-nba-red", soNba: true }
   ];
+  // v2 (14/12): data da última entrada de cada grupo; 7+ dias sem entrada = "sem entradas desde"
+  function ultimaEntrada(chave){ var u = ""; (DADOS && DADOS[chave] || []).forEach(function(r){ if (r[0] > u) u = r[0]; }); return u; }
+  function diasDesde(d){ return d ? Math.floor((Date.now() - new Date(d + "T12:00:00-03:00").getTime()) / 864e5) : 999; }
   var vivosComDados = function(){ return VIVOS.filter(function(v){ return lerLista(DADOS[v.chave]).length; }); };
 
   function render(dados){
@@ -742,9 +776,9 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
     var fixos = [
       { id: "props", nome: HISTORICO.props.nome, periodo: HISTORICO.props.periodo, nota: HISTORICO.props.nota, meses: HISTORICO.props.meses, apostas: HISTORICO.props.apostas, url: PLANILHA.props, img: "igux-futebol", pos: "50% 22%" },
       { id: "nba", nome: HISTORICO.nba.nome, periodo: HISTORICO.nba.periodo, nota: HISTORICO.nba.nota, meses: HISTORICO.nba.meses, apostas: HISTORICO.nba.apostas, url: PLANILHA.nba, img: "igux-nba-red", pos: "50% 18%" },
-      { id: "poly", nome: "Canal Poly++", periodo: "out 2026 em diante", nota: "Props de NBA, NHL e NFL, futebol, esports e prediction markets. Cada entrada sai com o print do cupom, a casa e as unidades.", meses: porMes(poly), apostas: fmt(resolvidasDe(poly).length, 0), vivo: true, url: PLANILHA.poly, img: "igux-poly", pos: "50% 30%" },
-      { id: "gringa", nome: "NBA Gringa", periodo: "out 2026 em diante", nota: "Props de NBA na Betano e na Bet365 e, desde dezembro, props de futebol na Betano, pra quem usa conta da Argentina, do Chile e de outros países. Cada entrada sai com jogador, linha, odd e unidades.", meses: porMes(gringa), apostas: fmt(resolvidasDe(gringa).length, 0), vivo: true, url: PLANILHA.gringa, img: "igux-nba", pos: "50% 22%" },
-      { id: "odds", nome: "NBA Big Odds", periodo: "out 2026 em diante", nota: "A volta das odds altas de NBA, agora em casas de fora: combos e linhas de jogador, quase todas na Kalshi, muitas acima de 20. Poucos acertos pagam o mês, então a variância é alta.", meses: porMes(odds), apostas: fmt(resolvidasDe(odds).length, 0), vivo: true, url: PLANILHA.odds, img: "igux-nba-red", pos: "50% 18%" }
+      { chave: "apostas", id: "poly", nome: "Canal Poly++", periodo: "out 2026 em diante", nota: "Props de NBA, NHL e NFL, futebol, esports e prediction markets. Cada entrada sai com o print do cupom, a casa e as unidades.", meses: porMes(poly), apostas: fmt(resolvidasDe(poly).length, 0), vivo: true, url: PLANILHA.poly, img: "igux-poly", pos: "50% 30%" },
+      { chave: "gringa", id: "gringa", nome: "NBA Gringa", periodo: "out 2026 em diante", nota: "Props de NBA na Betano e na Bet365 e, desde dezembro, props de futebol na Betano, pra quem usa conta da Argentina, do Chile e de outros países. Cada entrada sai com jogador, linha, odd e unidades.", meses: porMes(gringa), apostas: fmt(resolvidasDe(gringa).length, 0), vivo: true, url: PLANILHA.gringa, img: "igux-nba", pos: "50% 22%" },
+      { chave: "odds", id: "odds", nome: "NBA Big Odds", periodo: "out 2026 em diante", nota: "A volta das odds altas de NBA, agora em casas de fora: combos e linhas de jogador, quase todas na Kalshi, muitas acima de 20. Poucos acertos pagam o mês, então a variância é alta.", meses: porMes(odds), apostas: fmt(resolvidasDe(odds).length, 0), vivo: true, url: PLANILHA.odds, img: "igux-nba-red", pos: "50% 18%" }
     ];
     var servicos = fixos.filter(function(sv){ return !sv.vivo || Object.keys(sv.meses).length; });
 
@@ -752,11 +786,12 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
     var box = document.getElementById("servicosBox"); box.textContent = "";
     servicos.forEach(function(sv){
       var t = somaMeses(sv.meses);
-      var c = el("article", "svc-card" + (sv.vivo ? " ao-vivo" : ""));
+      var ult = sv.vivo ? ultimaEntrada(sv.chave) : "", parado = sv.vivo && diasDesde(ult) >= 7;
+      var c = el("article", "svc-card" + (sv.vivo && !parado ? " ao-vivo" : ""));
       var pic = el("picture"), so = el("source"); so.srcset = "img/" + sv.img + ".webp"; so.type = "image/webp";
       var im = el("img", "svc-img"); im.src = "img/" + sv.img + ".jpg"; im.alt = ""; im.loading = "lazy"; im.width = 640; im.height = 640; im.style.objectPosition = sv.pos;
       pic.appendChild(so); pic.appendChild(im); c.appendChild(pic);
-      c.appendChild(el("span", "badge", sv.vivo ? "Ao vivo · desde out/26 · aposta por aposta" : "Em pausa · " + sv.periodo + " · resumo mensal"));
+      c.appendChild(el("span", "badge", sv.vivo ? (parado ? "Sem entradas desde " + dataBR(ult).slice(0, 5) + " · aposta por aposta" : "Ao vivo · última entrada " + dataBR(ult).slice(0, 5)) : "Em pausa · " + sv.periodo + " · resumo mensal"));
       c.appendChild(el("h3", null, sv.nome));
       c.appendChild(el("div", "big num " + (t[0] >= 0 ? "pos" : "neg"), sinal(t[0], 1) + "u"));
       var dl = el("dl");
@@ -812,8 +847,11 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
 
     // Chips
     var chips = document.getElementById("chips"); chips.textContent = "";
-    var presentes = {}; poly.concat(gringa, odds).forEach(function(a){ presentes[a.comp] = true; });
-    ESPORTES.forEach(function(s){ if (presentes[s] || SEMPRE[s]) chips.appendChild(el("span", "chip", s)); });
+    // v2 (14/12): só esportes com volume de verdade (30+ apostas), do maior pro menor
+    var vol = {}; poly.concat(gringa, odds).forEach(function(a){ vol[a.comp] = (vol[a.comp] || 0) + 1; });
+    Object.keys(vol).filter(function(s){ return vol[s] >= 30; }).sort(function(x, y){ return vol[y] - vol[x]; })
+      .forEach(function(s){ chips.appendChild(el("span", "chip", s)); });
+    chips.appendChild(el("span", "chip", "Kalshi e Polymarket"));
 
     // aba de cada grupo só aparece quando ele tem aposta resolvida; "Todos" só com 2 ou mais
     var comDados = vivosComDados();
@@ -834,18 +872,34 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
   }
 
   // Indicadores do histórico: maior queda, sequências, dias no lucro
-  function indicadores(resolvidas){
-    var acc = 0, pico = 0, queda = 0, sg = 0, sr = 0, mg = 0, mr = 0, dia = {};
+  // v2 (14/12): sequências contadas dentro de cada grupo; no "Todos" diz de qual grupo é a maior
+  function sequencias(resolvidas){
+    var st = {}, o = { mg: 0, mr: 0, mrU: 0, gG: "", gR: "" };
     resolvidas.forEach(function(a){
-      if (a.res === "GREEN") { sg++; sr = 0; if (sg > mg) mg = sg; }
-      else if (a.res === "RED") { sr++; sg = 0; if (sr > mr) mr = sr; }
+      var k = a.g || "", s = st[k] = st[k] || { g: 0, r: 0, rU: 0 };
+      if (a.res === "GREEN") { s.g++; s.r = 0; s.rU = 0; if (s.g > o.mg) { o.mg = s.g; o.gG = k; } }
+      else if (a.res === "RED") { s.r++; s.rU += a.u; s.g = 0; if (s.r > o.mr || (s.r === o.mr && s.rU > o.mrU)) { o.mr = s.r; o.mrU = s.rU; o.gR = k; } }
+    });
+    return o;
+  }
+  var BIG = "NBA Big Odds";
+  // no "Todos": sequências dos outros grupos, e o Big Odds contado à parte
+  function sequenciasTodos(res){
+    var temBig = res.some(function(a){ return a.g === BIG; }), outros = res.filter(function(a){ return a.g !== BIG; });
+    if (!temBig || !outros.length) return { s: sequencias(res), big: null, nomes: "" };
+    var nomes = []; outros.forEach(function(a){ if (nomes.indexOf(a.g) < 0) nomes.push(a.g); });
+    return { s: sequencias(outros), big: sequencias(res.filter(function(a){ return a.g === BIG; })), nomes: nomes.join(" e ") };
+  }
+  function indicadores(resolvidas){
+    var acc = 0, pico = 0, queda = 0, dia = {}, st = sequenciasTodos(resolvidas), sq = st.s, mg = sq.mg, mr = sq.mr;
+    resolvidas.forEach(function(a){
       dia[a.data] = (dia[a.data] || 0) + lucro(a);
     });
     var dias = Object.keys(dia), pos = dias.filter(function(d){ return dia[d] > 0; }).length;
     // maior queda medida dia a dia (igual à seção Risco)
     dias.slice().sort().forEach(function(d){ acc += dia[d]; if (acc > pico) pico = acc; if (pico - acc > queda) queda = pico - acc; });
     var melhor = dias.length ? Math.max.apply(null, dias.map(function(d){ return dia[d]; })) : 0;
-    return { queda: queda, mg: mg, mr: mr, pos: pos, dias: dias.length, melhor: melhor };
+    return { queda: queda, mg: mg, mr: mr, big: st.big, nomes: st.nomes, pos: pos, dias: dias.length, melhor: melhor };
   }
 
   function renderPainel(){
@@ -854,7 +908,7 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
     // "Todos" = os grupos ao vivo juntos, em ordem de data (os serviços
     // em pausa só têm resumo mensal: aparecem no Histórico e na Jornada)
     var lista = tudo
-      ? [].concat.apply([], VIVOS.map(function(v){ return lerLista(DADOS[v.chave]); })).map(function(a, i){ a._i = i; return a; }).sort(function(x, y){ return x.data < y.data ? -1 : x.data > y.data ? 1 : x._i - y._i; })
+      ? [].concat.apply([], VIVOS.map(function(v){ return lerLista(DADOS[v.chave]).map(function(a){ a.g = v.curto; return a; }); })).map(function(a, i){ a._i = i; return a; }).sort(function(x, y){ return x.data < y.data ? -1 : x.data > y.data ? 1 : x._i - y._i; })
       : lerLista(DADOS[um.chave]);
     // filtro de período
     var meses = []; lista.forEach(function(a){ var m = a.data.slice(0,7); if (meses.indexOf(m) < 0) meses.push(m); });
@@ -867,7 +921,8 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
     var todas = PERIODO === "todos" ? lista : lista.filter(function(a){ return a.data.slice(0,7) === PERIODO; });
 
     document.querySelectorAll("[data-canal]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.canal === CANAL)); });
-    document.getElementById("painelNome").textContent = (tudo ? "Grupos ativos: " + ativos.map(function(v){ return v.curto; }).join(" + ") : um.nome) + " · atualizado de hora em hora";
+    var ultUm = tudo ? "" : ultimaEntrada(um.chave);
+    document.getElementById("painelNome").textContent = (tudo ? "Grupos ativos: " + ativos.map(function(v){ return v.curto; }).join(" + ") : um.nome + (ultUm ? (diasDesde(ultUm) >= 7 ? " · sem entradas desde " : " · última entrada ") + dataBR(ultUm).slice(0, 5) : "")) + " · atualizado de hora em hora";
     document.getElementById("curvaTitulo").textContent = "Lucro acumulado " + (tudo ? "dos grupos ativos" : um.de);
     document.getElementById("segTitulo").textContent = g ? "Por casa" : "Por esporte";
     // apostas em aberto: só quantidade e unidades (quais são fica no grupo)
@@ -890,6 +945,8 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
     var greens = decididas.filter(function(a){ return a.res === "GREEN"; }).length;
     var oddMedia = decididas.length ? decididas.reduce(function(s,a){ return s + a.odd; }, 0) / decididas.length : 0;
     var roi = apostado ? total / apostado * 100 : 0;
+    var semBig = tudo ? decididas.filter(function(a){ return a.g !== "NBA Big Odds"; }) : [];
+    var oddSemBig = semBig.length && semBig.length < decididas.length ? semBig.reduce(function(s,a){ return s + a.odd; }, 0) / semBig.length : 0;
 
     var kpis = document.getElementById("kpis"); kpis.textContent = "";
     [
@@ -897,7 +954,7 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
       [sinal(roi, 1) + "%", "ROI", roi],
       [fmt(resolvidas.length, 0), "Apostas resolvidas", null],
       [fmt(decididas.length ? greens / decididas.length * 100 : 0, 1) + "%", "Acerto", null],
-      [fmt(oddMedia, 2), "Odd média", null],
+      [fmt(oddMedia, 2), "Odd média" + (oddSemBig ? " · " + fmt(oddSemBig, 2) + " sem o Big Odds" : ""), null],
       [fmt(apostado, 1) + "u", "Unidades apostadas", null]
     ].forEach(function(k){
       var d = el("div", "kpi");
@@ -915,7 +972,7 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
       [ind.queda ? "−" + fmt(ind.queda, 2) + "u" : "0u", "Maior queda a partir do pico", ind.queda ? "neg" : ""],
       [ind.pos + " de " + ind.dias, "Dias fechados no lucro", ""],
       [sinal(ind.melhor, 2) + "u", "Melhor dia", ind.melhor > 0 ? "pos" : ""],
-      [ind.mg + " / " + ind.mr, "Maior sequência de greens / reds", ""]
+      [ind.mg + " / " + ind.mr, "Maior sequência de greens / reds" + (ind.big ? " (" + ind.nomes + "; no Big Odds, de odds altas, já foram " + ind.big.mr + " reds seguidos)" : ""), ""]
     ].forEach(function(k){ var d = el("div"); d.appendChild(el("b", "num " + k[2], k[0])); d.appendChild(el("span", null, k[1])); box.appendChild(d); });
 
     var porDia = {};
@@ -1567,11 +1624,7 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
     var atual = pts[pts.length - 1].v; if (atual > -0.05) atual = 0; // centavos de arredondamento = no pico
     // pior dia e pior sequência de reds (void não quebra nem conta)
     var piorDia = dias.reduce(function(m, d){ return porDia[d] < porDia[m] ? d : m; }, dias[0]);
-    var seq = 0, seqU = 0, melhorSeq = 0, melhorSeqU = 0;
-    res.forEach(function(a){
-      if (a.res === "RED") { seq++; seqU += a.u; if (seq > melhorSeq || (seq === melhorSeq && seqU > melhorSeqU)) { melhorSeq = seq; melhorSeqU = seqU; } }
-      else if (a.res === "GREEN") { seq = 0; seqU = 0; }
-    });
+    var stR = sequenciasTodos(res), melhorSeq = stR.s.mr, melhorSeqU = stR.s.mrU;
     var recTxt = !maior.q ? "—" : maior.volta ? diasEntre(maior.de, maior.volta) + " dias" : "ainda não voltou";
     var recSub = !maior.q ? "Nunca ficou abaixo do pico" : maior.volta ? "do pico (" + dataBR(maior.de) + ") até voltar a ele (" + dataBR(maior.volta) + ")" : "desde o pico de " + dataBR(maior.de);
     [
@@ -1579,7 +1632,7 @@ th small{display:block;font:400 11px var(--body);color:var(--dim);text-transform
       [recTxt, "Recuperação da maior queda: " + recSub, ""],
       [atual < 0 ? "−" + fmt(-atual, 2) + "u" : "no pico", atual < 0 ? "Queda atual (abaixo do pico)" : "Hoje: no maior lucro já alcançado", atual < 0 ? "neg" : "pos"],
       [sinal(porDia[piorDia], 2) + "u", "Pior dia (" + dataBR(piorDia) + ")", porDia[piorDia] < 0 ? "neg" : ""],
-      [melhorSeq + " reds", "Pior sequência (" + "−" + fmt(melhorSeqU, 2) + "u)", melhorSeq ? "neg" : ""]
+      [melhorSeq + " reds", "Pior sequência (" + "−" + fmt(melhorSeqU, 2) + "u" + (stR.big ? ", " + stR.nomes + "; no Big Odds: " + stR.big.mr + " reds, −" + fmt(stR.big.mrU, 2) + "u" : "") + ")", melhorSeq ? "neg" : ""]
     ].forEach(function(k){ var d = el("div"); d.appendChild(el("b", "num " + k[2], k[0])); d.appendChild(el("span", null, k[1])); ind.appendChild(d); });
     document.getElementById("riscoPeriodo").textContent = dataBR(dias[0]) + " a " + dataBR(dias[dias.length - 1]) + " · em unidades";
     desenhaQueda(pts);
